@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { Exhibition } from "@/lib/types";
 import { apiMultipart } from "@/lib/api";
-import { DOMAIN_INPUT_PATTERN, isSafeExternalUrl } from "@/lib/validation";
+import { buildDefaultDomainFromSlug, DOMAIN_INPUT_PATTERN, isSafeExternalUrl } from "@/lib/validation";
 
 export default function NewExhibitionPage() {
   const router = useRouter();
@@ -13,6 +13,7 @@ export default function NewExhibitionPage() {
   const popupRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
+  const [defaultDomainTouched, setDefaultDomainTouched] = useState(false);
   const [form, setForm] = useState({
     slug: "", defaultDomain: "", customDomain: "", name: "", description: "",
     bannerEnabled: false, popupEnabled: false, popupUrl: "",
@@ -21,6 +22,21 @@ export default function NewExhibitionPage() {
 
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const handleSlugChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const slug = e.target.value;
+    setForm((f) => ({
+      ...f,
+      slug,
+      defaultDomain: defaultDomainTouched ? f.defaultDomain : buildDefaultDomainFromSlug(slug),
+    }));
+  };
+
+  const handleDefaultDomainChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setDefaultDomainTouched(value.trim().length > 0);
+    setForm((f) => ({ ...f, defaultDomain: value }));
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,19 +89,25 @@ export default function NewExhibitionPage() {
             <label className="label">slug * (영문 소문자/숫자/하이픈)</label>
             <input
               required pattern="[a-z0-9-]+" title="영문 소문자, 숫자, 하이픈만"
-              className="input" value={form.slug} onChange={set("slug")}
+              className="input" value={form.slug} onChange={handleSlugChange}
             />
           </div>
           <div>
             <label className="label">기본 도메인 *</label>
-            <input required pattern={DOMAIN_INPUT_PATTERN} className="input" placeholder="example.com"
-              value={form.defaultDomain} onChange={set("defaultDomain")} />
+            <input required pattern={DOMAIN_INPUT_PATTERN} className="input" placeholder="swgp.exhibition.scg.sh"
+              value={form.defaultDomain} onChange={handleDefaultDomainChange} />
+            <p className="mt-1 text-xs text-slate-500">
+              *.exhibition.scg.sh 서브도메인은 별도 인프라 작업 없이 자동 연결됩니다.
+            </p>
           </div>
         </div>
         <div>
           <label className="label">커스텀 도메인</label>
-          <input pattern={DOMAIN_INPUT_PATTERN} className="input" placeholder="custom.example.com"
+          <input pattern={DOMAIN_INPUT_PATTERN} className="input" placeholder="custom.skku.edu"
             value={form.customDomain} onChange={set("customDomain")} />
+          <p className="mt-1 text-xs text-slate-500">
+            외부 도메인은 A 레코드를 115.145.134.232로 연결하면 첫 접속 시 HTTPS 인증서가 자동 발급됩니다.
+          </p>
         </div>
         <div>
           <label className="label">설명</label>
