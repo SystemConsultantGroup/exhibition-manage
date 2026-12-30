@@ -84,6 +84,7 @@ export default function ExhibitionsPage() {
                 <div className="mt-3 space-y-1 text-xs text-slate-400">
                   <p>slug · {ex.slug}</p>
                   <p>domain · {ex.defaultDomain ?? "-"}</p>
+                  {ex.customDomain && <p>custom · {ex.customDomain}</p>}
                 </div>
                 {isManaged && (
                   <div className="mt-4 flex gap-2 opacity-70 transition group-hover:opacity-100">

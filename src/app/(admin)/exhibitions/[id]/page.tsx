@@ -74,7 +74,10 @@ export default function EditExhibitionPage() {
           </div>
           <div>
             <label className="label">커스텀 도메인</label>
-            <input pattern={DOMAIN_INPUT_PATTERN} className="input" value={form.customDomainInput ?? ""} onChange={set("customDomainInput")} />
+            <input pattern={DOMAIN_INPUT_PATTERN} className="input" placeholder="custom.skku.edu" value={form.customDomainInput ?? ""} onChange={set("customDomainInput")} />
+            <p className="mt-1 text-xs text-slate-500">
+              A 레코드를 115.145.134.232로 연결하면 HTTPS가 자동 발급됩니다.
+            </p>
           </div>
         </div>
         <div>
